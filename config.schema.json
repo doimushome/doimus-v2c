@@ -1,0 +1,34 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "ip": {
+        "type": "string",
+        "title": "Charger IP address",
+        "placeholder": "192.168.1.60",
+        "description": "LAN address of the V2C Trydan charger. Leave empty to scan automatically.",
+        "discover": {
+          "action": "discover",
+          "params": {},
+          "valueKey": "ip",
+          "labelKey": "name",
+          "hint": "Tap Scan to find your V2C charger on the network"
+        }
+      },
+      "name": {
+        "type": "string",
+        "title": "Name",
+        "default": "V2C Trydan"
+      },
+      "pollInterval": {
+        "type": "integer",
+        "title": "Poll interval (seconds)",
+        "default": 10,
+        "minimum": 3,
+        "maximum": 300,
+        "advanced": true,
+        "description": "How often to read the charger's local API."
+      }
+    }
+  }
+}

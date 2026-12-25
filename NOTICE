@@ -1,0 +1,18 @@
+doimus-v2c is an independent implementation for the Doimus native plugin API of
+the V2C Trydan EV charger's local HTTP API. The implementation was written
+against the charger's own protocol (endpoints, query keys and numeric enums,
+which are facts about the device).
+
+Protocol references:
+- Home Assistant v2c integration (Apache-2.0) — https://github.com/home-assistant/core/tree/dev/homeassistant/components/v2c
+  Copyright (c) Home Assistant contributors
+  Referred to the Home Assistant integration as a protocol reference; independent reimplementation for the Doimus plugin API. No upstream code included.
+- pytrydan (MIT) — https://github.com/dgomes/pytrydan
+  Copyright (c) Diogo Gomes
+  Referred to pytrydan for the Trydan local API field names and enums; independent reimplementation for the Doimus plugin API. No upstream code included.
+- V2C_trydan community integration (MIT) — https://github.com/Carbanog/V2C_trydan
+  Copyright (c) Carbanog
+  Referred to the community integration for firmware JSON quirks and field behaviour; independent reimplementation for the Doimus plugin API. No upstream code included.
+
+The Doimus plugin API replaces Home Assistant's config flow and coordinators;
+JSON repair, polling and UI descriptors were written for Node.js and the Doimus hub.
