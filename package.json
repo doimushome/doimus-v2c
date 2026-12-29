@@ -1,6 +1,6 @@
 {
   "name": "doimus-v2c",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Doimus plugin for V2C Trydan EV chargers over the local HTTP API",
   "license": "MIT",
   "author": "Matteo Crippa",
