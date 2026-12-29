@@ -167,11 +167,6 @@ function scheduleNext(current, delayMs) {
   current.timer.unref(); // a pending poll must not keep the process alive
 }
 
-function pollSoon(current) {
-  if (!current || current.stopped) return;
-  scheduleNext(current, 1500);
-}
-
 async function testConfig() {
   const cfg = readConfig(savedApi && typeof savedApi.getConfig === "function" ? savedApi.getConfig() : {});
   if (!cfg.ip) return { ok: false, message: "Set the charger IP address first." };
@@ -243,7 +238,7 @@ async function handleCommand(deviceId, key, value) {
     } else {
       return;
     }
-    pollSoon(current);
+    scheduleNext(current, 1500);
   } catch (err) {
     log("warn", `${key} failed: ${err.message || err}`);
     throw err;

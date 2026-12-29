@@ -32,9 +32,8 @@ function toInt(value) {
   return n === null ? null : Math.round(n);
 }
 
-function round(value, places = 1) {
-  const factor = 10 ** places;
-  return Math.round(value * factor) / factor;
+function round(value) {
+  return Math.round(value * 10) / 10;
 }
 
 function clampInt(value, min, max, fallback) {
@@ -111,9 +110,9 @@ function mapRealtimeData(data) {
   };
 
   const power = toNumber(data.ChargePower);
-  if (power !== null) state.power = Math.max(0, round(power, 1));
+  if (power !== null) state.power = Math.max(0, round(power));
   const energyKwh = toNumber(data.ChargeEnergy);
-  if (energyKwh !== null) state.session_energy_wh = Math.max(0, round(energyKwh * 1000, 1));
+  if (energyKwh !== null) state.session_energy_wh = Math.max(0, round(energyKwh * 1000));
   const time = toNumber(data.ChargeTime);
   if (time !== null) state.session_time_s = Math.max(0, Math.round(time));
 
@@ -121,10 +120,10 @@ function mapRealtimeData(data) {
   const voltageInstallation = toNumber(data.VoltageInstallation);
   const voltage =
     voltageMeasured !== null && voltageMeasured > 0 ? voltageMeasured : voltageInstallation;
-  if (voltage !== null) state.voltage = Math.max(0, round(voltage, 1));
+  if (voltage !== null) state.voltage = Math.max(0, round(voltage));
 
   const currentMeasured = toNumber(data.IntensityMeasure_L1);
-  if (currentMeasured !== null) state.current = Math.max(0, round(currentMeasured, 1));
+  if (currentMeasured !== null) state.current = Math.max(0, round(currentMeasured));
 
   if (maxCurrent !== null) state.max_current = maxCurrent;
 
@@ -138,7 +137,7 @@ function mapRealtimeData(data) {
     ["grid_power", "GridPower"],
   ]) {
     const value = toNumber(data[field]);
-    if (value !== null) state[key] = round(value, 1);
+    if (value !== null) state[key] = round(value);
   }
 
   const ready = toInt(data.ReadyState);
@@ -152,11 +151,9 @@ function mapRealtimeData(data) {
 }
 
 class V2cApi {
-  constructor(host, options = {}) {
+  constructor(host) {
     this.host = normalizeHost(host);
     if (!this.host) throw new Error("Set the charger IP address first.");
-    this._timeout = Number(options.timeoutMs) || REQUEST_TIMEOUT_MS;
-    this._fetch = options.fetchImpl || httpFetch;
     this._queue = Promise.resolve();
   }
 
@@ -176,8 +173,8 @@ class V2cApi {
     return this._serial(async () => {
       let res;
       try {
-        res = await this._fetch(`${this.baseUrl}/RealTimeData`, {
-          signal: AbortSignal.timeout(this._timeout),
+        res = await httpFetch(`${this.baseUrl}/RealTimeData`, {
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         });
       } catch (err) {
         throw new Error(`V2C request failed: ${err.message || err}`);
@@ -194,7 +191,7 @@ class V2cApi {
       const url = `${this.baseUrl}/write/${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`;
       let res;
       try {
-        res = await this._fetch(url, { signal: AbortSignal.timeout(this._timeout) });
+        res = await httpFetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
       } catch (err) {
         throw new Error(`V2C request failed: ${err.message || err}`);
       }

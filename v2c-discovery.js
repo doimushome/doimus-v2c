@@ -44,11 +44,11 @@ function orderedSubnets() {
 
 // One probe against the Trydan's local API. A host that does not answer at all
 // yields null rather than an error, so a /24 sweep is not slowed by rejections.
-async function probeTrydan(ip, timeoutMs = PROBE_TIMEOUT_MS) {
+async function probeTrydan(ip) {
   try {
     const res = await httpFetch(`http://${ip}/RealTimeData`, {
       headers: { Connection: "close" },
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
     });
     if (!res.ok) return null;
     const data = parseRealtimeData(await res.text());
@@ -60,14 +60,14 @@ async function probeTrydan(ip, timeoutMs = PROBE_TIMEOUT_MS) {
 }
 
 // Sweep one /24 at a time until a charger answers or the action budget runs out.
-async function discoverTrydan(budgetMs, batchSize = BATCH_SIZE) {
+async function discoverTrydan(budgetMs) {
   const deadline = Date.now() + budgetMs;
   for (const prefix of orderedSubnets()) {
     if (Date.now() >= deadline) break;
     const found = [];
-    for (let start = 1; start <= 254 && Date.now() < deadline; start += batchSize) {
+    for (let start = 1; start <= 254 && Date.now() < deadline; start += BATCH_SIZE) {
       const batch = [];
-      for (let i = start; i < Math.min(start + batchSize, 255); i++) {
+      for (let i = start; i < Math.min(start + BATCH_SIZE, 255); i++) {
         batch.push(`${prefix}.${i}`);
       }
       const results = await Promise.all(batch.map((ip) => probeTrydan(ip)));
